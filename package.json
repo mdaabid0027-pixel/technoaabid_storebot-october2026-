@@ -6,8 +6,7 @@
   "description": "Techno Aabid Store Telegram bot for Vercel",
   "main": "api/bot.js",
   "scripts": {
-    "check": "node --check api/bot.js",
-    "worker": "node worker.js"
+    "check": "node --check api/bot.js"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.4",

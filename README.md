@@ -1,49 +1,66 @@
-# Techno Aabid Store Bot
+# Techno Aabid Store — Bot + Supabase Admin Website
 
-Telegram store bot using Telegraf, Supabase and a separate FamGateway polling worker.
+This is an updated copy of the uploaded project. The original archive was not overwritten.
 
-## Important architecture note
+## Included
+- Existing Telegram bot project (`api/bot.js`) and existing SQL kept as the base.
+- `/admin` database dashboard (`admin/index.html`, also copied to `admin.html` for Vercel).
+- Additive SQL for an allowlisted Supabase Auth admin, RLS policies, broadcast log, and persistent session table.
+- Engine catalogue corrected to Snake: Carrom + 8 Ball Pool; KOS: Carrom + 8 Ball Pool; AimAI: Carrom + 8 Ball Pool; Shinigami: Carrom only.
+- Additional runtime diagnostics in the bot logs.
 
-`api/bot.js` is a Vercel webhook handler. Vercel serverless functions are not a reliable place to keep a loop alive every 5 seconds. For that reason, FamGateway polling is implemented in `worker.js`, which must run as an always-on Node process. The worker polls persisted pending orders every 5 seconds and credits only verified successful payments via a Supabase RPC.
+## Important limitation before production
+The uploaded `api/bot.js` does **not** contain the documented FamGateway create-order + 5-second polling implementation. Its current Add Balance route is the manual screenshot-review flow. The dashboard can toggle FamGateway settings, but this alone does not implement gateway payments or polling. Do not enable FamGateway deposits until a server-side gateway integration/worker is implemented and tested.
 
-## Setup
+The bot also uses an in-memory `Map` for chat UI state. That is not durable across Vercel serverless invocations; a persistent-session refactor is still needed before relying on multi-step menus in production. The added `store_sessions` table is groundwork only.
 
-1. Back up the current Supabase project before applying schema changes.
-2. In Supabase SQL Editor, review and run `supabase_setup.sql`. It creates/adds the store tables, seeds the product variants at ₹0, and creates atomic RPCs. The bot deliberately blocks purchases while the price remains the ₹0 placeholder, to prevent accidental free delivery.
-3. Copy `.env.example` values into your deployment environment. Never commit `.env`, the bot token, Supabase service-role key, or FamGateway API key.
-4. Install dependencies with `npm install` (Node.js 20+).
-5. Deploy the webhook app to Vercel and configure the Telegram webhook to `https://YOUR_DOMAIN/api/bot` using your bot token. Set `BOT_TOKEN`, `ADMIN_ID`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in Vercel environment variables.
-6. Deploy `worker.js` on an always-on Node host (for example, a small VPS or another persistent worker service) using the same environment variables. Start it with `npm run worker`. Do not run the polling worker as a Vercel serverless function.
-7. In the bot, use `/admin`, turn FamGateway/manual modes on or off, set the manual QR using **Set Manual QR**, and optionally configure instructions with `/setmanualinstructions Your instructions`.
-8. Set product prices before enabling purchases. All catalogue variants are seeded at ₹0; a ₹0 price is treated as “not configured” and cannot be purchased until the admin sets a positive price.
+## 1. Configure the Telegram bot
+In Vercel Project Settings → Environment Variables configure:
+- `BOT_TOKEN`
+- `SUPABASE_URL`
+- `SUPABASE_SERVICE_ROLE_KEY`
+- `ADMIN_ID` (your Telegram numeric user ID)
 
-## Current features in this package
+Optional:
+- `NOTIFY_ID`
 
-- Telegram-only main admin panel restricted by `ADMIN_ID`.
-- Product catalogue for Snake, KOS, AimAI and Shinigami with the confirmed game/duration matrix.
-- Supabase product/stock/wallet/order records and atomic purchase RPC.
-- Bulk activation-key paste, duplicate skipping, stock counts.
-- Customer and reseller pricing; reseller accounts created by `/addreseller USER_ID`.
-- `/addbalance USER_ID AMOUNT`, manual QR screenshot approval, `/pendingmanual`.
-- FamGateway order creation and QR; persisted 5-second polling is handled by `worker.js` for up to about five minutes.
-- Independent FamGateway and manual QR switches in Payment Settings.
-- Customer/reseller broadcasts with text, photo, video and URL buttons, preview and confirmation.
-- Daily/weekly/monthly sales/deposit reports and stock summary.
+Never put the Supabase service-role key in frontend code or in a public repository. If any key/token was previously exposed, rotate it.
 
-## Commands
+## 2. Apply the database SQL carefully
+1. Back up your existing Supabase database first.
+2. Open Supabase → SQL Editor.
+3. Review `supabase_setup.sql` against your existing schema, then apply it.
+4. Do not drop/replace existing tables. The SQL is intended to be additive, but legacy schema differences may require adjustment.
 
-- `/start` — user menu
-- `/admin` — main admin panel
-- `/addbalance USER_ID AMOUNT` — manual admin credit, main admin only
-- `/addreseller USER_ID` — promote an existing user to reseller, main admin only
-- `/setmanualinstructions ...` — save manual QR instructions
-- `/paymentsettings` — payment mode switches
-- `/reports` — reports
-- `/pendingmanual` — pending manual payment requests
-- `/cancel` — cancel current interactive step
+## 3. Enable website admin login
+1. In Supabase → Authentication, create an admin user with email/password.
+2. Copy that user's Auth UID.
+3. In SQL Editor, run (replace the UUID):
+   `insert into public.store_admins(user_id) values ('YOUR-AUTH-USER-UUID');`
+4. Deploy the project to Vercel.
+5. Open `https://YOUR-DEPLOYMENT.vercel.app/admin`.
+6. Enter your Supabase Project URL, anon/publishable key, and admin email/password.
 
-## Notes
+Only Auth users allowlisted in `public.store_admins` pass `is_store_admin()`. The service-role key is never needed in the website.
 
-- The old Bots.Business export is retained in `commands/` for reference. `api/bot.js` is the Telegraf/Vercel bot implementation in this archive; the BB command files do not automatically run as part of the Vercel app.
-- FamGateway API response fields should be checked against the current gateway documentation and a test order before real-money launch.
-- Take a database backup and test in a staging Supabase project before switching the live bot.
+## 4. Website dashboard features
+- Dashboard counts and recent orders
+- Product catalogue: seed missing variants, edit customer prices, enable/disable products
+- Bulk key import with duplicate filtering
+- View stock, orders, users/resellers
+- Change user/reseller role
+- Review manual screenshot top-ups (approve through the SQL RPC)
+- Toggle FamGateway/manual QR settings and edit manual payment instructions
+- Broadcast log view if the optional table exists
+
+The website does not expose a bot token and does not send Telegram broadcasts itself. Broadcast sending remains a bot-side responsibility.
+
+## 5. Verify deployment
+- Run `npm install`
+- Run `npm run check`
+- Deploy to Vercel.
+- Open `/admin` and sign in.
+- Test product/stock changes with a test account before using real customer funds.
+
+## Payment safety
+Manual screenshot submissions must be verified against the actual UPI/bank transaction before approval. Never credit funds based only on an image. Test payment success, pending, expired, duplicate status checks, and API failures in a sandbox/test account before enabling live payments.

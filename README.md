@@ -1,84 +1,49 @@
-# TechnoAabid_Storebot - chat bot
-It is repository for chat bot: [@TechnoAabid_Storebot](https://t.me/TechnoAabid_Storebot)
+# Techno Aabid Store Bot
 
-## What it is?
-This repository can be imported to [Bots.Business](https://bots.business) as a worked chat bot.
+Telegram store bot using Telegraf, Supabase and a separate FamGateway polling worker.
 
-[Bots.Business](https://bots.business) - it is probably the first CBPaaS - Chat Bot Platform as a Service.
+## Important architecture note
 
-A CBPaaS is a cloud-based platform that enables developers to create chatbots without needing to build backend infrastructure.
+`api/bot.js` is a Vercel webhook handler. Vercel serverless functions are not a reliable place to keep a loop alive every 5 seconds. For that reason, FamGateway polling is implemented in `worker.js`, which must run as an always-on Node process. The worker polls persisted pending orders every 5 seconds and credits only verified successful payments via a Supabase RPC.
 
-## Create your own bot for Telegram from this Git repo
+## Setup
 
-How to create bot?
-1. Create bot with [@BotFather](https://telegram.me/BotFather) and take Secret Token
-2. Create bot in App and add Secret Token
-3. Add Public Key from App as [Deploy key](https://developer.github.com/v3/guides/managing-deploy-keys/#deploy-keys) with read access (and write access for bot exporting if you need it)
-4. Do import for this git repo
+1. Back up the current Supabase project before applying schema changes.
+2. In Supabase SQL Editor, review and run `supabase_setup.sql`. It creates/adds the store tables, seeds the product variants at ₹0, and creates atomic RPCs. The bot deliberately blocks purchases while the price remains the ₹0 placeholder, to prevent accidental free delivery.
+3. Copy `.env.example` values into your deployment environment. Never commit `.env`, the bot token, Supabase service-role key, or FamGateway API key.
+4. Install dependencies with `npm install` (Node.js 20+).
+5. Deploy the webhook app to Vercel and configure the Telegram webhook to `https://YOUR_DOMAIN/api/bot` using your bot token. Set `BOT_TOKEN`, `ADMIN_ID`, `SUPABASE_URL`, and `SUPABASE_SERVICE_ROLE_KEY` in Vercel environment variables.
+6. Deploy `worker.js` on an always-on Node host (for example, a small VPS or another persistent worker service) using the same environment variables. Start it with `npm run worker`. Do not run the polling worker as a Vercel serverless function.
+7. In the bot, use `/admin`, turn FamGateway/manual modes on or off, set the manual QR using **Set Manual QR**, and optionally configure instructions with `/setmanualinstructions Your instructions`.
+8. Set product prices before enabling purchases. All catalogue variants are seeded at ₹0; a ₹0 price is treated as “not configured” and cannot be purchased until the admin sets a positive price.
 
-Now you can talk with yours new Telegram Bot
+## Current features in this package
 
-See [more](https://help.bots.business/getting-started)
+- Telegram-only main admin panel restricted by `ADMIN_ID`.
+- Product catalogue for Snake, KOS, AimAI and Shinigami with the confirmed game/duration matrix.
+- Supabase product/stock/wallet/order records and atomic purchase RPC.
+- Bulk activation-key paste, duplicate skipping, stock counts.
+- Customer and reseller pricing; reseller accounts created by `/addreseller USER_ID`.
+- `/addbalance USER_ID AMOUNT`, manual QR screenshot approval, `/pendingmanual`.
+- FamGateway order creation and QR; persisted 5-second polling is handled by `worker.js` for up to about five minutes.
+- Independent FamGateway and manual QR switches in Payment Settings.
+- Customer/reseller broadcasts with text, photo, video and URL buttons, preview and confirmation.
+- Daily/weekly/monthly sales/deposit reports and stock summary.
 
-## Commands - in commands folder
-File name - it is command name (Bot it can be rewritten in command description)
+## Commands
 
-Command can have: `name`, `help`, `aliases` (second names), `answer`, `keyboard`, `scnarios` (for simple logic) and other options.
+- `/start` — user menu
+- `/admin` — main admin panel
+- `/addbalance USER_ID AMOUNT` — manual admin credit, main admin only
+- `/addreseller USER_ID` — promote an existing user to reseller, main admin only
+- `/setmanualinstructions ...` — save manual QR instructions
+- `/paymentsettings` — payment mode switches
+- `/reports` — reports
+- `/pendingmanual` — pending manual payment requests
+- `/cancel` — cancel current interactive step
 
-### Command description
-It is file header:
+## Notes
 
-    /*CMD
-      command: /test
-      help: this is help for ccommand
-      need_reply: [ true or false here ]
-      auto_retry_time: [ time in sec ]
-      answer: it is example answer for /test command
-      keyboard: button1, button2
-      aliases: /test2, /test3
-    CMD*/
-
-See [more](https://help.bots.business/commands)
-
-### Command body
-It is command code in JavaScript.
-Use Bot Java Script for logic in command.
-
-For example:
-> Bot.sendMessage(2+2);
-
-See [more](https://help.bots.business/scenarios-and-bjs)
-
-
-## Libraries - in libs folder
-You can store common code in the libs folder. File name - it is library name.
-
-For example code in myLib.js:
-
-    function hello(){ Bot.sendMessage("Hello from lib!") }
-    function goodbye(name){ Bot.sendMessage("Goodbye, " + name) }
-
-    publish({
-      sayHello: hello,
-      sayGoodbyeTo: goodbye
-    })
-
-then you can run in any bot's command:
-
-    Libs.myLib.hello()
-    Libs.myLib.sayGoodbyeTo("Alice")
-
-See [more](https://help.bots.business/git/library)
-
-## Other bots example
-See other bots examples in the [github](https://github.com/bots-business?utf8=✓&tab=repositories&q=&type=public&language=javascript) or in the [Bot Store](https://bots.business/)
-
-
-## Other help
-[Help.bots.business](https://help.bots.business)
-
-## API
-See [API](https://api.bots.business/docs#/docs/summary)
-
-
-![](https://bots.business/images/web-logo.png)
+- The old Bots.Business export is retained in `commands/` for reference. `api/bot.js` is the Telegraf/Vercel bot implementation in this archive; the BB command files do not automatically run as part of the Vercel app.
+- FamGateway API response fields should be checked against the current gateway documentation and a test order before real-money launch.
+- Take a database backup and test in a staging Supabase project before switching the live bot.

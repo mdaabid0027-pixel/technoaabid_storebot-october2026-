@@ -21,11 +21,16 @@ command: selectDurationMenu
 */
 
 let engine = Bot.getProperty(user.telegramid + "_selected_app");
+let game = (Bot.getProperty(user.telegramid + "_selected_game") || "").toLowerCase();
 
-if(engine == "snake"){
+// ==============================
+// 🐍 SNAKE MENU
+// ==============================
+
+if (engine == "snake") {
 
   Api.sendMessage({
-    text: "**⏳ Select Duration**",
+    text: "⏳ Select Duration",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -46,18 +51,16 @@ if(engine == "snake"){
   });
 
   return;
-
 }
-
 
 // ==============================
 // 🚀 KOS MENU
 // ==============================
 
-if(engine == "kos"){
+if (engine == "kos") {
 
   Api.sendMessage({
-    text: "**⏳ Select Duration**",
+    text: "⏳ Select Duration",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -78,18 +81,60 @@ if(engine == "kos"){
   });
 
   return;
-
 }
 
+// ==============================
+// ⚡ BOLT MENU
+// ==============================
+
+if (engine == "bolt") {
+
+  let boltKeyboard = [
+    [
+      { text: "1 Day", style: "success" },
+      { text: "3 Days", style: "primary" }
+    ],
+    [
+      { text: "7 Days", style: "success" },
+      { text: "15 Days", style: "primary" }
+    ]
+  ];
+
+  if (game == "8bp") {
+    boltKeyboard.push([
+      { text: "30 Days", style: "success" }
+    ]);
+  } else {
+    boltKeyboard.push([
+      { text: "30 Days", style: "success" },
+      { text: "90 Days", style: "primary" }
+    ]);
+  }
+
+  boltKeyboard.push([
+    { text: "⬅️ Back", style: "danger" }
+  ]);
+
+  Api.sendMessage({
+    text: "⏳ Select Bolt Duration",
+    parse_mode: "HTML",
+    reply_markup: {
+      keyboard: boltKeyboard,
+      resize_keyboard: true
+    }
+  });
+
+  return;
+}
 
 // ==============================
 // 🤖 AIMAI MENU
 // ==============================
 
-if(engine == "aimai"){
+if (engine == "aimai") {
 
   Api.sendMessage({
-    text: "**⏳ Select AimAI Duration**",
+    text: "⏳ Select AimAI Duration",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -114,18 +159,16 @@ if(engine == "aimai"){
   });
 
   return;
-
 }
-
 
 // ==============================
 // ⚡ SHINIGAMI MENU
 // ==============================
 
-if(engine == "shinigami"){
+if (engine == "shinigami") {
 
   Api.sendMessage({
-    text: "**⏳ Select Shinigami Duration**",
+    text: "⏳ Select Shinigami Duration",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -150,9 +193,7 @@ if(engine == "shinigami"){
   });
 
   return;
-
 }
-
 
 Bot.sendMessage("❌ Engine not selected properly.");
 Bot.runCommand("/start");

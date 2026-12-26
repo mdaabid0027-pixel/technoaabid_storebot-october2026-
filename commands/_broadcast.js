@@ -1,12 +1,13 @@
 /*CMD
   command: /broadcast
   help: 
-  need_reply: false
+  need_reply: true
   auto_retry_time: 
   folder: 
 
   <<ANSWER
-
+👇 Jo message (text / photo / video) sabhi users ko bhejna hai wo ab type karke send karein.
+❌ Cancel karne ke liye cancel likhein.
   ANSWER
 
   <<KEYBOARD
@@ -17,55 +18,68 @@
 CMD*/
 
 /*CMD
-command: /broadcast
-need_reply: false
+  command: /broadcast
+  folder: Admin
+  wait_for_answer: true
 */
-
-let admin =
-Bot.getProperty("admin");
-
-if(user.telegramid != admin){
-
-return Bot.sendMessage(
-"Only admin allowed."
-);
-
+let admin = String(Bot.getProperty("admin"));
+if (String(user.telegramid) !== admin) {
+  Bot.sendMessage("❌ Sirf admin hi broadcast kar sakta hai.");
+  return;
 }
 
-let text =
-message.replace("/broadcast","").trim();
-
-if(!text){
-
-return Bot.sendMessage(
-"Usage:\n/broadcast hello"
-);
-
+if (!message) {
+  Bot.sendMessage(
+    "📢 <b>Broadcast Message Bhejein</b>\n\n" +
+    "👇 Jo message (text / photo / video) sabhi users ko bhejna hai wo ab type karke send karein.\n" +
+    "❌ Cancel karne ke liye <code>cancel</code> likhein.",
+    { parse_mode: "HTML" }
+  );
+  Bot.runCommand("/broadcast");
+  return;
 }
 
-let total =
-Bot.getProperty("next_botid");
+if (message.trim().toLowerCase() === "cancel") {
+  Bot.sendMessage("❌ Broadcast cancel kar diya gaya.");
+  return;
+}
 
-Bot.setProperty(
-"broadcast_text",
-text,
-"string"
-);
+// Total users collect karein (user_list, user_list_2, user_list_3...)
+let totalBotId = parseInt(Bot.getProperty("next_botid")) || 0;
+let totalLists = Math.max(1, Math.ceil(totalBotId / 500));
+let allUsers = [];
 
-Bot.setProperty(
-"broadcast_botid",
-1,
-"integer"
-);
+for (let i = 1; i <= totalLists; i++) {
+  let key = (i === 1) ? "user_list" : "user_list_" + i;
+  let arr = Bot.getProperty(key);
+  if (Array.isArray(arr)) {
+    allUsers = allUsers.concat(arr.map(String));
+  }
+}
+
+// Duplicate IDs hatayein
+allUsers = [...new Set(allUsers)];
+
+if (allUsers.length === 0) {
+  Bot.sendMessage("⚠️ Koi user list nahi mili.");
+  return;
+}
+
+// Broadcast data save karein
+Bot.setProperty("bc_queue", {
+  users: allUsers,
+  index: 0,
+  sent: 0,
+  failed: 0,
+  text: message,
+  admin_id: admin
+}, "json");
 
 Bot.sendMessage(
-"📤 Broadcast Started\n\n" +
-"👥 Total Users: " + total
+  "🚀 <b>Broadcast Start Ho Gaya!</b>\n\n" +
+  "👥 Total Users: <b>" + allUsers.length + "</b>\n" +
+  "⏳ Har 2 second mein 30 users ko message bheja ja raha hai...",
+  { parse_mode: "HTML" }
 );
 
-Bot.run({
-command:
-"/broadcastWorker",
-
-run_after: 1
-});
+Bot.run({ command: "/bcWorker", run_after: 1 });

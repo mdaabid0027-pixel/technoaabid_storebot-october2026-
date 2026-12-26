@@ -12,7 +12,7 @@
   <<KEYBOARD
 
   KEYBOARD
-  aliases: 
+  aliases: /login, /setting
   group: 
 CMD*/
 
@@ -22,15 +22,14 @@ CMD*/
   folder: Admin Panel
 CMD*/
 
-var adminList = [5006281199];   // REAL ADMIN IDs
+var adminList = [5006281199, 1234567890]; // 👈 Sirf yahan apni aur 2nd admin ki ID likhein
 var userID = user.telegramid;
-var adminID = 5006281199;       // Notification receiver
-var botLink = "@" + bot.name;
+var mainAdminID = 5006281199;
 
-// ✅ If user is admin
 if (adminList.includes(userID)) {
-
-  Bot.setProperty("admin", userID, "integer");
+  // Ek hi baar property mein dono admins save ho jayenge
+  Bot.setProperty("admin", mainAdminID, "integer");
+  Bot.setProperty("admin_list", adminList, "json");
 
   Api.sendMessage({
     text:
@@ -39,14 +38,11 @@ if (adminList.includes(userID)) {
       "👉 Access admin panel using /adminPanel",
     parse_mode: "HTML"
   });
-
 } else {
-
-  // ❌ Not admin → notify real admin
   var username = user.username ? "@" + user.username : "No username";
 
   Api.sendMessage({
-    chat_id: adminID,
+    chat_id: mainAdminID,
     text:
       "🚨 <b>Unauthorized Admin Login Attempt</b>\n\n" +
       "👤 <b>Username:</b> " + username + "\n" +
@@ -54,11 +50,8 @@ if (adminList.includes(userID)) {
     parse_mode: "HTML"
   });
 
-  // Message to user
   Api.sendMessage({
-    text:
-      "⚠️ <i>You are not authorized to access the admin panel.</i>",
+    text: "⚠️ <i>You are not authorized to access the admin panel.</i>",
     parse_mode: "HTML"
   });
 }
-

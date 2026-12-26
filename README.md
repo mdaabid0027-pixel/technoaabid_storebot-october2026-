@@ -1,66 +1,84 @@
-# Techno Aabid Store — Bot + Supabase Admin Website
+# TechnoAabid_Storebot - chat bot
+It is repository for chat bot: [@TechnoAabid_Storebot](https://t.me/TechnoAabid_Storebot)
 
-This is an updated copy of the uploaded project. The original archive was not overwritten.
+## What it is?
+This repository can be imported to [Bots.Business](https://bots.business) as a worked chat bot.
 
-## Included
-- Existing Telegram bot project (`api/bot.js`) and existing SQL kept as the base.
-- `/admin` database dashboard (`admin/index.html`, also copied to `admin.html` for Vercel).
-- Additive SQL for an allowlisted Supabase Auth admin, RLS policies, broadcast log, and persistent session table.
-- Engine catalogue corrected to Snake: Carrom + 8 Ball Pool; KOS: Carrom + 8 Ball Pool; AimAI: Carrom + 8 Ball Pool; Shinigami: Carrom only.
-- Additional runtime diagnostics in the bot logs.
+[Bots.Business](https://bots.business) - it is probably the first CBPaaS - Chat Bot Platform as a Service.
 
-## Important limitation before production
-The uploaded `api/bot.js` does **not** contain the documented FamGateway create-order + 5-second polling implementation. Its current Add Balance route is the manual screenshot-review flow. The dashboard can toggle FamGateway settings, but this alone does not implement gateway payments or polling. Do not enable FamGateway deposits until a server-side gateway integration/worker is implemented and tested.
+A CBPaaS is a cloud-based platform that enables developers to create chatbots without needing to build backend infrastructure.
 
-The bot also uses an in-memory `Map` for chat UI state. That is not durable across Vercel serverless invocations; a persistent-session refactor is still needed before relying on multi-step menus in production. The added `store_sessions` table is groundwork only.
+## Create your own bot for Telegram from this Git repo
 
-## 1. Configure the Telegram bot
-In Vercel Project Settings → Environment Variables configure:
-- `BOT_TOKEN`
-- `SUPABASE_URL`
-- `SUPABASE_SERVICE_ROLE_KEY`
-- `ADMIN_ID` (your Telegram numeric user ID)
+How to create bot?
+1. Create bot with [@BotFather](https://telegram.me/BotFather) and take Secret Token
+2. Create bot in App and add Secret Token
+3. Add Public Key from App as [Deploy key](https://developer.github.com/v3/guides/managing-deploy-keys/#deploy-keys) with read access (and write access for bot exporting if you need it)
+4. Do import for this git repo
 
-Optional:
-- `NOTIFY_ID`
+Now you can talk with yours new Telegram Bot
 
-Never put the Supabase service-role key in frontend code or in a public repository. If any key/token was previously exposed, rotate it.
+See [more](https://help.bots.business/getting-started)
 
-## 2. Apply the database SQL carefully
-1. Back up your existing Supabase database first.
-2. Open Supabase → SQL Editor.
-3. Review `supabase_setup.sql` against your existing schema, then apply it.
-4. Do not drop/replace existing tables. The SQL is intended to be additive, but legacy schema differences may require adjustment.
+## Commands - in commands folder
+File name - it is command name (Bot it can be rewritten in command description)
 
-## 3. Enable website admin login
-1. In Supabase → Authentication, create an admin user with email/password.
-2. Copy that user's Auth UID.
-3. In SQL Editor, run (replace the UUID):
-   `insert into public.store_admins(user_id) values ('YOUR-AUTH-USER-UUID');`
-4. Deploy the project to Vercel.
-5. Open `https://YOUR-DEPLOYMENT.vercel.app/admin`.
-6. Enter your Supabase Project URL, anon/publishable key, and admin email/password.
+Command can have: `name`, `help`, `aliases` (second names), `answer`, `keyboard`, `scnarios` (for simple logic) and other options.
 
-Only Auth users allowlisted in `public.store_admins` pass `is_store_admin()`. The service-role key is never needed in the website.
+### Command description
+It is file header:
 
-## 4. Website dashboard features
-- Dashboard counts and recent orders
-- Product catalogue: seed missing variants, edit customer prices, enable/disable products
-- Bulk key import with duplicate filtering
-- View stock, orders, users/resellers
-- Change user/reseller role
-- Review manual screenshot top-ups (approve through the SQL RPC)
-- Toggle FamGateway/manual QR settings and edit manual payment instructions
-- Broadcast log view if the optional table exists
+    /*CMD
+      command: /test
+      help: this is help for ccommand
+      need_reply: [ true or false here ]
+      auto_retry_time: [ time in sec ]
+      answer: it is example answer for /test command
+      keyboard: button1, button2
+      aliases: /test2, /test3
+    CMD*/
 
-The website does not expose a bot token and does not send Telegram broadcasts itself. Broadcast sending remains a bot-side responsibility.
+See [more](https://help.bots.business/commands)
 
-## 5. Verify deployment
-- Run `npm install`
-- Run `npm run check`
-- Deploy to Vercel.
-- Open `/admin` and sign in.
-- Test product/stock changes with a test account before using real customer funds.
+### Command body
+It is command code in JavaScript.
+Use Bot Java Script for logic in command.
 
-## Payment safety
-Manual screenshot submissions must be verified against the actual UPI/bank transaction before approval. Never credit funds based only on an image. Test payment success, pending, expired, duplicate status checks, and API failures in a sandbox/test account before enabling live payments.
+For example:
+> Bot.sendMessage(2+2);
+
+See [more](https://help.bots.business/scenarios-and-bjs)
+
+
+## Libraries - in libs folder
+You can store common code in the libs folder. File name - it is library name.
+
+For example code in myLib.js:
+
+    function hello(){ Bot.sendMessage("Hello from lib!") }
+    function goodbye(name){ Bot.sendMessage("Goodbye, " + name) }
+
+    publish({
+      sayHello: hello,
+      sayGoodbyeTo: goodbye
+    })
+
+then you can run in any bot's command:
+
+    Libs.myLib.hello()
+    Libs.myLib.sayGoodbyeTo("Alice")
+
+See [more](https://help.bots.business/git/library)
+
+## Other bots example
+See other bots examples in the [github](https://github.com/bots-business?utf8=✓&tab=repositories&q=&type=public&language=javascript) or in the [Bot Store](https://bots.business/)
+
+
+## Other help
+[Help.bots.business](https://help.bots.business)
+
+## API
+See [API](https://api.bots.business/docs#/docs/summary)
+
+
+![](https://bots.business/images/web-logo.png)

@@ -23,86 +23,82 @@ command: /adminPanel
 folder: Admin Panel
 */
 
-let admin = Bot.getProperty("admin");
+let adminList = Bot.getProperty("admin_list") || [Bot.getProperty("admin")];
 let userId = user.telegramid;
-let realAdmin = 5006281199;
 let botLink = "@" + bot.name;
 
-if (userId == admin) {
+if (adminList.map(Number).includes(userId)) {
 
-let adminName = user.first_name;
+  let adminName = user.first_name;
 
-let text =
-"👋 **Hello " + adminName + "**\n\n" +
-"Welcome to **Admin Panel** of " + botLink + "\n\n" +
-"Manage your bot from options below:";
+  let text =
+    "👋 <b>Hello " + adminName + "</b>\n\n" +
+    "Welcome to <b>Admin Panel</b> of " + botLink + "\n\n" +
+    "Manage your bot from options below:";
 
-let buttons = [
+  let buttons = [
+    [
+      { text: "📦 Upload Snake Stock", callback_data: "/stockSnakeEngine", style: "success" },
+      { text: "📦 Upload Kos Stock", callback_data: "/stockKosEngine", style: "primary" }
+    ],
+    [
+      { text: "📦 Upload Bolt Stock", callback_data: "/stockBoltEngine", style: "success" },
+      { text: "📦 Upload AimAi Stock", callback_data: "/stockAimAI", style: "primary" }
+    ],
+    [
+      { text: "📦 Upload Shinigami Stock", callback_data: "/stockShinigami", style: "success" },
+      { text: "📊 View Stock", callback_data: "/viewStock", style: "primary" }
+    ],
+    [
+      { text: "💲 Set User Price", callback_data: "/managePrices", style: "primary" },
+      { text: "💼 View Resellers", callback_data: "/viewReseller", style: "success" }
+    ],
+    [
+      { text: "🔐 Add Reseller", callback_data: "/addreseller", style: "success" },
+      { text: "🚫 Remove Reseller", callback_data: "/removereseller", style: "danger" }
+    ],
+    [
+      { text: "➕ Add Balance", callback_data: "/addbalance", style: "success" },
+      { text: "➖ Remove Balance", callback_data: "/removebalance", style: "danger" }
+    ],
+    [
+      { text: "📄 Change QR", callback_data: "/changeQR", style: "primary" },
+      { text: "📡 Set Log Channel", callback_data: "/setlogchannel", style: "success" }
+    ],
+    [
+      { text: "🚨 Set Alert Channel", callback_data: "/setalertchannel", style: "danger" },
+      { text: "📢 Set User Log Chan", callback_data: "/setUserLogChannel", style: "primary" }
+    ],
+    [
+      { text: "🔒 Set Private Log Chan", callback_data: "/setprivateLogChannel", style: "success" }
+    ]
+  ];
 
-[
-{ text: "📦 Upload Snake Stock", callback_data: "/stockSnakeEngine" },
-{ text: "📦 Upload Kos Stock", callback_data: "/stockKosEngine" }
-],
-
-[
-{ text: "📦 Upload AimAi Stock", callback_data: "/stockAimAI" },
-{ text: "📦 Upload Shinigami Stock", callback_data: "/stockShinigami" }
-],
-
-[
-{ text: "📊 View Stock", callback_data: "/viewStock" },
-{ text: "💲 Set User Price", callback_data: "/managePrices" }
-],
-
-[
-{ text: "💼 View Resellers", callback_data: "/viewReseller" },
-{ text: "🔐 Add Reseller", callback_data: "/addreseller" }
-],
-
-[
-{ text: "🚫 Remove Reseller", callback_data: "/removereseller" },
-{ text: "➕ Add Balance", callback_data: "/addbalance" }
-],
-
-[
-{ text: "➖ Remove Balance", callback_data: "/removebalance" },
-{ text: "📄 Change QR", callback_data: "/changeQR" }
-],
-
-[
-{ text: "📡 Set Log Channel", callback_data: "/setlogchannel" },
-{ text: "🚨 Set Alert Channel", callback_data: "/setalertchannel" }
-],
-
-[
-{ text: "📢 Set User Log Chan", callback_data: "/setUserLogChannel" },
-{ text: "🔒 Set Private Log Chan", callback_data: "/setprivateLogChannel" }
-]
-
-];
-
-Api.sendMessage({
-text: text,
-reply_markup: { inline_keyboard: buttons },
-parse_mode: "HTML"
-});
+  Api.sendMessage({
+    text: text,
+    reply_markup: { inline_keyboard: buttons },
+    parse_mode: "HTML"
+  });
 
 } else {
 
-let username = user.username ? "@" + user.username : "NoUsername";
+  let mainAdmin = Bot.getProperty("admin");
+  let username = user.username ? "@" + user.username : "NoUsername";
 
-Api.sendMessage({
-chat_id: realAdmin,
-text:
-"🚨 **Unauthorized Admin Panel Access Attempt**\n\n" +
-"👤 Username: " + username +
-"\n🆔 ID: `" + userId + "`",
-parse_mode: "HTML"
-});
+  if (mainAdmin) {
+    Api.sendMessage({
+      chat_id: mainAdmin,
+      text:
+        "🚨 <b>Unauthorized Admin Panel Access Attempt</b>\n\n" +
+        "👤 Username: " + username +
+        "\n🆔 ID: <code>" + userId + "</code>",
+      parse_mode: "HTML"
+    });
+  }
 
-Api.sendMessage({
-text: "⚠️ You are not authorized to access admin panel.",
-parse_mode: "HTML"
-});
+  Api.sendMessage({
+    text: "⚠️ You are not authorized to access admin panel.",
+    parse_mode: "HTML"
+  });
 
 }

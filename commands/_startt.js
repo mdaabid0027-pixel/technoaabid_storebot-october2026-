@@ -28,23 +28,29 @@ let teamList = Bot.getProperty("team_list") || [];
 let isReseller = teamList.map(String).includes(uid);
 let role = isReseller ? "Reseller" : "User";
 
-// Clean message without welcome text
-let msg = 
-  "📂 **Account Info:**\n" +
-  "🆔 User ID: `" + uid + "`\n" +
+// Menu message
+let msg =
+  "📂 Account Info:\n" +
+  "🆔 User ID: " + uid + "\n" +
   "👑 Role: " + role + "\n" +
   "💰 Balance: ₹" + balance + "\n\n" +
-  "👇 *Choose an option below:*";
+  "👇 Choose an option below:";
 
-// Menu buttons only
+// Menu buttons
 Api.sendMessage({
   text: msg,
   parse_mode: "HTML",
   reply_markup: {
     keyboard: [
       [{ text: "🛒 Purchase Product", style: "primary" }],
-      [{ text: "💳 Check Balance", style: "danger" }, { text: "➕ Add Balance", style: "danger" }],
-      [{ text: "📦 Check Stock", style: "success" }, { text: "🧾 Purchase History", style: "success" }]
+      [
+        { text: "💳 Check Balance", style: "danger" },
+        { text: "➕ Add Balance", style: "danger" }
+      ],
+      [
+        { text: "📦 Check Stock", style: "success" },
+        { text: "🧾 Purchase History", style: "success" }
+      ]
     ],
     resize_keyboard: true
   }

@@ -31,6 +31,7 @@ if(args.length < 2){
     "Example:\n" +
     "/pricelist snake\n" +
     "/pricelist kos\n" +
+    "/pricelist bolt\n" +
     "/pricelist aimai\n" +
     "/pricelist shinigami"
   );
@@ -42,6 +43,7 @@ let engine = args[1].trim().toLowerCase();
 if(
   engine != "snake" &&
   engine != "kos" &&
+  engine != "bolt" &&
   engine != "aimai" &&
   engine != "shinigami"
 ){
@@ -51,6 +53,7 @@ if(
     "Available:\n" +
     "🐍 snake\n" +
     "🚀 kos\n" +
+    "⚡ bolt\n" +
     "🤖 aimai\n" +
     "⚡ shinigami"
   );
@@ -88,7 +91,7 @@ function price(engine, game, days){
 }
 
 
-let text = "💰 **Current Price List**\n\n";
+let text = "💰 Current Price List\n\n";
 
 
 // ==============================
@@ -97,15 +100,15 @@ let text = "💰 **Current Price List**\n\n";
 
 if(engine == "snake"){
 
-  text += "🐍 **Snake Engine**\n\n";
+  text += "🐍 Snake Engine\n\n";
 
-  text += "🎮 **8BP:**\n";
+  text += "🎮 <b>8BP:</b>\n";
   text += "• 3 Days — ₹" + price("snake","8bp","3") + "\n";
   text += "• 10 Days — ₹" + price("snake","8bp","10") + "\n";
   text += "• 30 Days — ₹" + price("snake","8bp","30") + "\n";
   text += "• 90 Days — ₹" + price("snake","8bp","90") + "\n\n";
 
-  text += "🎮 **Carrom:**\n";
+  text += "🎮 <b>Carrom:</b>\n";
   text += "• 3 Days — ₹" + price("snake","carrom","3") + "\n";
   text += "• 10 Days — ₹" + price("snake","carrom","10") + "\n";
   text += "• 30 Days — ₹" + price("snake","carrom","30") + "\n";
@@ -120,19 +123,45 @@ if(engine == "snake"){
 
 if(engine == "kos"){
 
-  text += "🚀 **KOS Engine**\n\n";
+  text += "🚀 KOS Engine\n\n";
 
-  text += "🎮 **8BP:**\n";
+  text += "🎮 <b>8BP:</b>\n";
   text += "• 1 Day — ₹" + price("kos","8bp","1") + "\n";
   text += "• 7 Days — ₹" + price("kos","8bp","7") + "\n";
   text += "• 15 Days — ₹" + price("kos","8bp","15") + "\n";
   text += "• 30 Days — ₹" + price("kos","8bp","30") + "\n\n";
 
-  text += "🎮 **Carrom:**\n";
+  text += "🎮 <b>Carrom:</b>\n";
   text += "• 1 Day — ₹" + price("kos","carrom","1") + "\n";
   text += "• 7 Days — ₹" + price("kos","carrom","7") + "\n";
   text += "• 15 Days — ₹" + price("kos","carrom","15") + "\n";
   text += "• 30 Days — ₹" + price("kos","carrom","30");
+
+}
+
+
+// ==============================
+// ⚡ BOLT (8BP & Carrom)
+// ==============================
+
+if(engine == "bolt"){
+
+  text += "⚡ Bolt Engine\n\n";
+
+  text += "🎮 <b>8BP:</b>\n";
+  text += "• 1 Day — ₹" + price("bolt","8bp","1") + "\n";
+  text += "• 3 Days — ₹" + price("bolt","8bp","3") + "\n";
+  text += "• 7 Days — ₹" + price("bolt","8bp","7") + "\n";
+  text += "• 15 Days — ₹" + price("bolt","8bp","15") + "\n";
+  text += "• 30 Days — ₹" + price("bolt","8bp","30") + "\n\n";
+
+  text += "🎮 <b>Carrom:</b>\n";
+  text += "• 1 Day — ₹" + price("bolt","carrom","1") + "\n";
+  text += "• 3 Days — ₹" + price("bolt","carrom","3") + "\n";
+  text += "• 7 Days — ₹" + price("bolt","carrom","7") + "\n";
+  text += "• 15 Days — ₹" + price("bolt","carrom","15") + "\n";
+  text += "• 30 Days — ₹" + price("bolt","carrom","30") + "\n";
+  text += "• 90 Days — ₹" + price("bolt","carrom","90");
 
 }
 
@@ -143,9 +172,9 @@ if(engine == "kos"){
 
 if(engine == "aimai"){
 
-  text += "🤖 **AimAI**\n\n";
+  text += "🤖 AimAI\n\n";
 
-  text += "🎮 **8BP:**\n";
+  text += "🎮 <b>8BP:</b>\n";
   text += "• 1 Day — ₹" + price("aimai","8bp","1") + "\n";
   text += "• 3 Days — ₹" + price("aimai","8bp","3") + "\n";
   text += "• 7 Days — ₹" + price("aimai","8bp","7") + "\n";
@@ -153,7 +182,7 @@ if(engine == "aimai"){
   text += "• 30 Days — ₹" + price("aimai","8bp","30") + "\n";
   text += "• 90 Days — ₹" + price("aimai","8bp","90") + "\n\n";
 
-  text += "🎮 **Carrom:**\n";
+  text += "🎮 <b>Carrom:</b>\n";
   text += "• 1 Day — ₹" + price("aimai","carrom","1") + "\n";
   text += "• 3 Days — ₹" + price("aimai","carrom","3") + "\n";
   text += "• 7 Days — ₹" + price("aimai","carrom","7") + "\n";
@@ -170,9 +199,9 @@ if(engine == "aimai"){
 
 if(engine == "shinigami"){
 
-  text += "⚡ **Shinigami**\n\n";
+  text += "⚡ Shinigami\n\n";
 
-  text += "🎮 **Carrom:**\n";
+  text += "🎮 <b>Carrom:</b>\n";
   text += "• 1 Day — ₹" + price("shinigami","carrom","1") + "\n";
   text += "• 3 Days — ₹" + price("shinigami","carrom","3") + "\n";
   text += "• 7 Days — ₹" + price("shinigami","carrom","7") + "\n";

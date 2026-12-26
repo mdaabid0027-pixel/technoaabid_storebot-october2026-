@@ -22,13 +22,12 @@ command: /purchaseNow
 
 let uid = user.telegramid.toString();
 
-// session verify
-let sid = params.trim();
-
+// Session verify
+let sid = (params || "").trim();
 let currentSid = Bot.getProperty(uid + "_purchase_sid") || "";
 
 if (sid != currentSid) {
-  Bot.sendMessage("⚠️️ Session expired.\nPlease restart the bot.");
+  Bot.sendMessage("⚠️ Session expired.\nPlease restart the bot.");
   Bot.runCommand("/start");
   return;
 }
@@ -46,24 +45,29 @@ if (!app || !game || !duration) {
 game = game.toLowerCase().trim();
 duration = duration.toString().trim();
 
+// Engine Name & Emoji Map
+let appMap = {
+  snake: { name: "Snake Engine", emoji: "🐍" },
+  kos: { name: "Kos Engine", emoji: "🚀" },
+  bolt: { name: "Bolt Engine", emoji: "⚡" },
+  aimai: { name: "AimAI", emoji: "🤖" },
+  shinigami: { name: "Shinigami Engine", emoji: "⚡" }
+};
+let appName = (appMap[app] && appMap[app].name) || app;
+let historyEmoji = (appMap[app] && appMap[app].emoji) || "📦";
+
 let teamList = Bot.getProperty("team_list") || [];
 let isReseller = teamList.map(String).includes(uid);
 
 let qty = parseInt(Bot.getProperty(uid + "_bulk_qty")) || 1;
-
 if (!isReseller) qty = 1;
 
 let baseKey = app + "_" + game + "_" + duration;
 
 let grid = Bot.getProperty(uid + "_grid") || {};
-
-let price = 0;
-
-if (isReseller && grid[baseKey] !== undefined) {
-  price = Number(grid[baseKey]);
-} else {
-  price = Number(Bot.getProperty(baseKey + "_price")) || 0;
-}
+let price = (isReseller && grid[baseKey] !== undefined)
+  ? Number(grid[baseKey])
+  : (Number(Bot.getProperty(baseKey + "_price")) || 0);
 
 if (price <= 0) {
   Bot.sendMessage("❌ Price not configured.");
@@ -72,9 +76,9 @@ if (price <= 0) {
 
 let totalPrice = price * qty;
 
-// balance check first
+// Balance check
 let balKey = uid + "_balance";
-let balance = Bot.getProperty(balKey) || 0;
+let balance = Number(Bot.getProperty(balKey)) || 0;
 
 if (balance < totalPrice) {
   Bot.sendMessage(
@@ -86,7 +90,9 @@ if (balance < totalPrice) {
   return;
 }
 
-// stock check after balance
+let admin = Bot.getProperty("admin");
+
+// Stock check
 let stockKey = baseKey + "_stock";
 let stock = Bot.getProperty(stockKey) || [];
 let stockCount = Array.isArray(stock) ? stock.length : 0;
@@ -98,35 +104,19 @@ if (stockCount < qty) {
     "\nAvailable: " + stockCount
   );
 
-  let admin = Bot.getProperty("admin");
-
   if (admin) {
-    let alertAppName;
-
-    if (app == "snake") {
-      alertAppName = "Snake Engine";
-    } else if (app == "kos") {
-      alertAppName = "Kos Engine";
-    } else if (app == "aimai") {
-      alertAppName = "AimAI";
-    } else if (app == "shinigami") {
-      alertAppName = "Shinigami";
-    } else {
-      alertAppName = app;
-    }
-
     Api.sendMessage({
       chat_id: admin,
       parse_mode: "HTML",
       text:
-        "🚨 **STOCK ALERT**\n\n" +
-        "📦 **Engine:** " + alertAppName +
-        "\n🎮 **Game:** " + game.toUpperCase() +
-        "\n⏳ **Duration:** " + duration + " Days" +
-        "\n👤 **User:** @" + (user.username || "NoUsername") +
-        "\n🆔 **ID:** `" + uid + "`" +
-        "\n🔢 **Requested:** " + qty +
-        "\n📊 **Available:** " + stockCount
+        "🚨 <b>STOCK ALERT</b>\n\n" +
+        "📦 Engine: " + appName +
+        "\n🎮 Game: " + game.toUpperCase() +
+        "\n⏳ Duration: " + duration + " Days" +
+        "\n👤 User: @" + (user.username || "NoUsername") +
+        "\n🆔 ID: <code>" + uid + "</code>" +
+        "\n🔢 Requested: " + qty +
+        "\n📊 Available: " + stockCount
     });
   }
 
@@ -134,75 +124,58 @@ if (stockCount < qty) {
   return;
 }
 
-// deduct balance
+// Deduct balance
 let newBalance = balance - totalPrice;
 Bot.setProperty(balKey, newBalance, "float");
 
-// deliver keys
+// Deliver keys
 let delivered = [];
-
 for (let i = 0; i < qty; i++) {
   delivered.push(stock.shift());
 }
 
 Bot.setProperty(stockKey, stock, "json");
 
-// App Name helper
-let appName;
-if (app == "snake") {
-  appName = "Snake Engine";
-} else if (app == "kos") {
-  appName = "Kos Engine";
-} else if (app == "aimai") {
-  appName = "AimAI";
-} else if (app == "shinigami") {
-  appName = "Shinigami";
-} else {
-  appName = app;
-}
-
-// user success message
+// User success message
 Api.sendMessage({
   parse_mode: "HTML",
   text:
     "╔════════════════════╗\n" +
-    "🎉 **PURCHASE SUCCESSFUL**\n" +
+    "🎉 <b>PURCHASE SUCCESSFUL</b>\n" +
     "╚════════════════════╝\n\n" +
-    "📦 **Product:** " + appName +
-    "\n🎮 **Game:** " + game.toUpperCase() +
-    "\n⏳ **Duration:** " + duration + " Days" +
-    "\n🛒 **Quantity:** " + qty +
+    "📦 Product: " + appName +
+    "\n🎮 Game: " + game.toUpperCase() +
+    "\n⏳ Duration: " + duration + " Days" +
+    "\n🛒 Quantity: " + qty +
     "\n━━━━━━━━━━━━━━━━━━━━\n" +
-    "🔑 **Your License Key(s)**\n" +
-    "`" + delivered.join("\n") + "`" +
+    "🔑 <b>Your License Key(s)</b>\n" +
+    "<code>" + delivered.join("\n") + "</code>" +
     "\n━━━━━━━━━━━━━━━━━━━━\n" +
-    "💰 **Remaining Balance:** ₹" + newBalance.toFixed(2) +
-    "\n\n⚠️ *Please save your key(s). Lost keys cannot be recovered.*\n\n" +
-    "🙏 **Thank you for choosing Techno Aabid Store!**"
+    "💰 Remaining Balance: ₹" + newBalance.toFixed(2) +
+    "\n\n⚠️ Please save your key(s). Lost keys cannot be recovered.\n\n" +
+    "♥ Thank you for choosing Techno Aabid Store!"
 });
 
-// admin notify
-let admin = Bot.getProperty("admin");
-
+// Admin notify
 if (admin) {
   Api.sendMessage({
     chat_id: admin,
     parse_mode: "HTML",
     text:
-      "🔔 **KEY SOLD**\n\n" +
+      "🔔 <b>KEY SOLD</b>\n\n" +
       "👤 Name: " + (user.first_name || "NoName") +
       "\n📛 Username: @" + (user.username || "NoUsername") +
-      "\n🆔 ID: `" + uid + "`" +
-      "\n📦 **Engine:** " + appName +
-      "\n🎮 **Game:** " + game.toUpperCase() +
-      "\n⏳ **Duration:** " + duration + " Days" +
+      "\n🆔 ID: <code>" + uid + "</code>" +
+      "\n📦 Engine: " + appName +
+      "\n🎮 Game: " + game.toUpperCase() +
+      "\n⏳ Duration: " + duration + " Days" +
       "\n🔢 Qty: " + qty +
       "\n💰 Total: ₹" + totalPrice +
-      "\n\n🔑 Keys:\n`" + delivered.join("\n") + "`"
+      "\n\n🔑 Keys:\n<code>" + delivered.join("\n") + "</code>"
   });
 }
 
-// private log channel (With Keys)
+// Private log channel (With Keys)
 let logChannel = Bot.getProperty("log_channel");
 
 if (logChannel) {
@@ -210,40 +183,36 @@ if (logChannel) {
     chat_id: logChannel,
     parse_mode: "HTML",
     text:
-      "📡 **KEY SOLD (Private Log)**\n\n" +
-      "👤 **User:** @" + (user.username || "NoUsername") +
-      "\n🆔 `" + uid + "`" +
-      "\n\n📦 **Engine:** " + appName +
-      "\n🎮 **Game:** " + game.toUpperCase() +
-      "\n⏳ **Duration:** " + duration + " Days" +
-      "\n🔢 **Quantity:** " + qty +
-      "\n💰 **Total Paid:** ₹" + totalPrice +
-      "\n💳 **Balance Left:** ₹" + newBalance.toFixed(2) +
-      "\n📦 **Remaining Stock:** " + stock.length +
-      "\n👑 **Role:** " + (isReseller ? "Reseller" : "User") +
-      "\n\n🔑 **Keys:**\n`" + delivered.join("\n") + "`"
+      "📡 <b>KEY SOLD (Private Log)</b>\n\n" +
+      "👤 User: @" + (user.username || "NoUsername") +
+      "\n🆔 <code>" + uid + "</code>" +
+      "\n\n📦 Engine: " + appName +
+      "\n🎮 Game: " + game.toUpperCase() +
+      "\n⏳ Duration: " + duration + " Days" +
+      "\n🔢 Quantity: " + qty +
+      "\n💰 Total Paid: ₹" + totalPrice +
+      "\n💳 Balance Left: ₹" + newBalance.toFixed(2) +
+      "\n📦 Remaining Stock: " + stock.length +
+      "\n👑 Role: " + (isReseller ? "Reseller" : "User") +
+      "\n\n🔑 Keys:\n<code>" + delivered.join("\n") + "</code>"
   });
 }
 
-
-// ==========================================
-// USER PUBLIC LOG CHANNEL (Without Keys + Inline Bot Link)
-// ==========================================
+// User public log channel (Without Keys)
 let userLogChannel = Bot.getProperty("user_log_channel");
 
 if (userLogChannel) {
-  // ⚠️ Yahan apne bot ka username daalein (Bina @ ke, jaise: TechnoAabidStoreBot)
-  let botUsername = bot.name; 
+  let botUsername = bot.name;
 
   Api.sendMessage({
     chat_id: userLogChannel,
     parse_mode: "HTML",
     text:
-      "🔔 **KEY SOLD!**\n\n" +
-      "📦 **Engine:** " + appName + "\n" +
-      "🎮 **Game:** " + game.toUpperCase() + "\n" +
-      "⏳ **Duration:** " + duration + " Days\n\n" +
-      "👇 *If you want to buy this bot, click the button below!*",
+      "🔔 <b>KEY SOLD!</b>\n\n" +
+      "📦 Engine: " + appName + "\n" +
+      "🎮 Game: " + game.toUpperCase() + "\n" +
+      "⏳ Duration: " + duration + " Days\n\n" +
+      "👇 If you want to buy, click the button below!",
     reply_markup: {
       inline_keyboard: [
         [
@@ -257,22 +226,8 @@ if (userLogChannel) {
   });
 }
 
-
-// history
+// Purchase history
 let history = Bot.getProperty(uid + "_purchase_history") || [];
-
-let historyEmoji;
-if (app == "snake") {
-  historyEmoji = "🐍";
-} else if (app == "kos") {
-  historyEmoji = "🚀";
-} else if (app == "aimai") {
-  historyEmoji = "🤖";
-} else if (app == "shinigami") {
-  historyEmoji = "⚡";
-} else {
-  historyEmoji = "📦";
-}
 
 let entry =
   historyEmoji + " " + appName +
@@ -281,15 +236,18 @@ let entry =
   "\n🔢 Qty: " + qty +
   "\n💰 Paid: ₹" + totalPrice +
   "\n🔑 Keys:\n" + delivered.join(", ") +
-  "\n📅 Date: " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" });
+  "\n📅 Date: " +
+  new Date().toLocaleString("en-IN", {
+    timeZone: "Asia/Kolkata"
+  });
 
 history.unshift(entry);
 history = history.slice(0, 20);
 
 Bot.setProperty(uid + "_purchase_history", history, "json");
 
-// reset qty
+// Reset quantity
 Bot.setProperty(uid + "_bulk_qty", null, "integer");
 
-// back to clean menu
-Bot.runCommand("starttt");
+// Back to menu
+Bot.runCommand("/startt");

@@ -22,19 +22,18 @@ command: selectGameMenu
 
 let app = Bot.getProperty(user.telegramid + "_selected_app");
 
-
 // ==============================
-// 🐍 SNAKE
+// SNAKE
 // ==============================
 
-if(app == "snake"){
+if (app == "snake") {
 
   Api.sendMessage({
     text:
-      "**🙏 Thanks for Choosing Snake Engine!**\n\n" +
-      "🎮 **Select your game below.**\n\n" +
+      "🙏 Thanks for Choosing Snake Engine!\n\n" +
+      "🎮 Select your game below.\n\n" +
       "💰 Want to check Snake Engine prices?\n" +
-      "👇 *Tap the button below to view the current price list.* 👇",
+      "👇 Tap the button below to view the current price list. 👇",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -47,7 +46,7 @@ if(app == "snake"){
   });
 
   Api.sendMessage({
-    text: "🐍 **Snake Engine Price List**\n\n👇 Check your prices below 👇",
+    text: "🐍 Snake Engine Price List\n\n👇 Check your prices below 👇",
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
@@ -65,19 +64,18 @@ if(app == "snake"){
   return;
 }
 
-
 // ==============================
-// 🚀 KOS
+// KOS
 // ==============================
 
-if(app == "kos"){
+if (app == "kos") {
 
   Api.sendMessage({
     text:
-      "**🙏 Thanks for Choosing KOS Engine!**\n\n" +
-      "🎮 **Select your game below.**\n\n" +
+      "🙏 Thanks for Choosing KOS Engine!\n\n" +
+      "🎮 Select your game below.\n\n" +
       "💰 Want to check KOS Engine prices?\n" +
-      "👇 *Tap the button below to view the current price list.* 👇",
+      "👇 Tap the button below to view the current price list. 👇",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -90,7 +88,7 @@ if(app == "kos"){
   });
 
   Api.sendMessage({
-    text: "🚀 **KOS Engine Price List**\n\n👇 Check your prices below 👇",
+    text: "🚀 KOS Engine Price List\n\n👇 Check your prices below 👇",
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
@@ -108,19 +106,18 @@ if(app == "kos"){
   return;
 }
 
-
 // ==============================
-// 🤖 AIMAI (8BP & Carrom Added)
+// BOLT
 // ==============================
 
-if(app == "aimai"){
+if (app == "bolt") {
 
   Api.sendMessage({
     text:
-      "**🙏 Thanks for Choosing AimAI Engine!**\n\n" +
-      "🎮 **Select your game below.**\n\n" +
-      "💰 Want to check AimAI prices?\n" +
-      "👇 *Tap the button below to view the current price list.* 👇",
+      "🙏 Thanks for Choosing Bolt Engine!\n\n" +
+      "🎮 Select your game below.\n\n" +
+      "💰 Want to check Bolt Engine prices?\n" +
+      "👇 Tap the button below to view the current price list. 👇",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -133,7 +130,49 @@ if(app == "aimai"){
   });
 
   Api.sendMessage({
-    text: "🤖 **AimAI Engine Price List**\n\n👇 Check your prices below 👇",
+    text: "⚡ Bolt Engine Price List\n\n👇 Check your prices below 👇",
+    parse_mode: "HTML",
+    reply_markup: {
+      inline_keyboard: [
+        [
+          {
+            text: "⚡ 💰 Check Bolt Price",
+            callback_data: "/pricelist bolt",
+            style: "primary"
+          }
+        ]
+      ]
+    }
+  });
+
+  return;
+}
+
+// ==============================
+// AIMAI
+// ==============================
+
+if (app == "aimai") {
+
+  Api.sendMessage({
+    text:
+      "🙏 Thanks for Choosing AimAI!\n\n" +
+      "🎮 Select your game below.\n\n" +
+      "💰 Want to check AimAI prices?\n" +
+      "👇 Tap the button below to view the current price list. 👇",
+    parse_mode: "HTML",
+    reply_markup: {
+      keyboard: [
+        [{ text: "8BP", style: "primary" }],
+        [{ text: "Carrom", style: "success" }],
+        [{ text: "🔙 Back", style: "danger" }]
+      ],
+      resize_keyboard: true
+    }
+  });
+
+  Api.sendMessage({
+    text: "🤖 AimAI Price List\n\n👇 Check your prices below 👇",
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
@@ -151,19 +190,18 @@ if(app == "aimai"){
   return;
 }
 
-
 // ==============================
-// ⚡ SHINIGAMI
+// SHINIGAMI
 // ==============================
 
-if(app == "shinigami"){
+if (app == "shinigami") {
 
   Api.sendMessage({
     text:
-      "**🙏 Thanks for Choosing Shinigami!**\n\n" +
-      "🎮 **Select your game below.**\n\n" +
+      "🙏 Thanks for Choosing Shinigami!\n\n" +
+      "🎮 Select your game below.\n\n" +
       "💰 Want to check Shinigami prices?\n" +
-      "👇 *Tap the button below to view the current price list.* 👇",
+      "👇 Tap the button below to view the current price list. 👇",
     parse_mode: "HTML",
     reply_markup: {
       keyboard: [
@@ -175,7 +213,7 @@ if(app == "shinigami"){
   });
 
   Api.sendMessage({
-    text: "⚡ **Shinigami Price List**\n\n👇 Check your prices below 👇",
+    text: "⚡ Shinigami Price List\n\n👇 Check your prices below 👇",
     parse_mode: "HTML",
     reply_markup: {
       inline_keyboard: [
@@ -192,7 +230,6 @@ if(app == "shinigami"){
 
   return;
 }
-
 
 Bot.sendMessage("❌ App not selected.");
 Bot.runCommand("/start");

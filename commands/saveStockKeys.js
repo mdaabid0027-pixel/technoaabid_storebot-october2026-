@@ -26,113 +26,84 @@ let game = User.getProperty("stock_game");
 let duration = User.getProperty("stock_duration");
 let botUsername = bot.name;
 
-if(!engine || !game || !duration){
+if (!engine || !game || !duration) {
   Bot.sendMessage("❌ Stock setup failed. Try again.");
   return;
 }
 
-let stockKey =
-  engine + "_" +
-  game + "_" +
-  duration + "_stock";
+let stockKey = engine + "_" + game + "_" + duration + "_stock";
 
 let existing = Bot.getProperty(stockKey);
-
-if(!Array.isArray(existing)){
+if (!Array.isArray(existing)) {
   existing = [];
 }
 
-let newKeys =
-  message.split("\n")
+let newKeys = message
+  .split("\n")
   .map(x => x.trim())
   .filter(x => x.length > 0);
 
-if(newKeys.length == 0){
+if (newKeys.length == 0) {
   Bot.sendMessage("❌ No keys received.");
   return;
 }
 
 let updated = existing.concat(newKeys);
+Bot.setProperty(stockKey, updated, "json");
 
-Bot.setProperty(
-  stockKey,
-  updated,
-  "json"
-);
-
-
-// ENGINE NAME
-
-let engineName;
-
-if(engine == "snake"){
-  engineName = "Snake Engine";
-}
-else if(engine == "kos"){
-  engineName = "Kos Engine";
-}
-else if(engine == "aimai"){
-  engineName = "AimAI";
-}
-else if(engine == "shinigami"){
-  engineName = "Shinigami";
-}
-else{
-  engineName = engine;
-}
-
+// ENGINE NAME MAP
+let engineNames = {
+  snake: "Snake Engine",
+  kos: "Kos Engine",
+  bolt: "Bolt Engine",
+  aimai: "AimAI",
+  shinigami: "Shinigami"
+};
+let engineName = engineNames[engine] || engine;
 
 // SUCCESS MESSAGE
-
 Bot.sendMessage(
   "✅ Stock Added Successfully\n\n" +
-  "Engine: "  + engineName +
-  "\nGame: "   + game.toUpperCase() +
+  "Engine: " + engineName +
+  "\nGame: " + game.toUpperCase() +
   "\nDuration: " + duration + " Days" +
-  "\nAdded: "    + newKeys.length +
+  "\nAdded: " + newKeys.length +
   "\nTotal Stock: " + updated.length
 );
 
-
 // LOG CHANNEL (Admin / Private Log)
-
 let logChannel = Bot.getProperty("log_channel");
 
-if(logChannel){
+if (logChannel) {
   Api.sendMessage({
     chat_id: logChannel,
     parse_mode: "HTML",
     text:
-      "📦 **STOCK ADDED**\n\n" +
-      "📦 **Engine:** " + engineName +
-      "\n🎮 **Game:** " + game.toUpperCase() +
-      "\n⏳ **Duration:** " + duration + " Days" +
-      "\n\n➕ **Added Keys:** " + newKeys.length +
-      "\n📦 **Total Stock:** " + updated.length +
-      "\n\n🔑 **Keys Added:**\n\n" +
-      "`" + newKeys.join("\n") + "`"
+      "📦 <b>STOCK ADDED</b>\n\n" +
+      "📦 <b>Engine:</b> " + engineName +
+      "\n🎮 <b>Game:</b> " + game.toUpperCase() +
+      "\n⏳ <b>Duration:</b> " + duration + " Days" +
+      "\n\n➕ <b>Added Keys:</b> " + newKeys.length +
+      "\n📦 <b>Total Stock:</b> " + updated.length +
+      "\n\n🔑 <b>Keys Added:</b>\n\n" +
+      "<code>" + newKeys.join("\n") + "</code>"
   });
 }
 
-
 // USER PUBLIC LOG CHANNEL (With Buy Now Inline Button)
-
 let userLogChannel = Bot.getProperty("user_log_channel");
 
-if(userLogChannel){
-
-  // ⚠️ Yahan apne bot ka username daalein (Bina @ ke, jaise: SnakeStoreBot)
-
+if (userLogChannel) {
   Api.sendMessage({
     chat_id: userLogChannel,
     parse_mode: "HTML",
     text:
-      "🎉 **NEW STOCK AVAILABLE!** 🎉\n\n" +
-      "📦 **Engine:** " + engineName + "\n" +
-      "🎮 **Game:** " + game.toUpperCase() + "\n" +
-      "⏳ **Duration:** " + duration + " Days\n" +
-      "➕ **New Keys Added:** " + newKeys.length + "\n\n" +
-      "👇 *Click the button below to buy now!*",
+      "🎉 <b>NEW STOCK AVAILABLE!</b> 🎉\n\n" +
+      "📦 <b>Engine:</b> " + engineName + "\n" +
+      "🎮 <b>Game:</b> " + game.toUpperCase() + "\n" +
+      "⏳ <b>Duration:</b> " + duration + " Days\n" +
+      "➕ <b>New Keys Added:</b> " + newKeys.length + "\n\n" +
+      "👇 <i>Click the button below to buy now!</i>",
     reply_markup: {
       inline_keyboard: [
         [
